@@ -154,15 +154,14 @@ HERE;
         // Send the emails
         $mgClient->messages()->send($domain, $params);
 
-        //echo 'Sending email for ' . $software . ' branch ' . $branch . ' version ' . $version_list_str . "\n";
+        //echo 'Sending batch email for ' . $software . ' branch ' . $branch . ' version ' . $version_list_str . "\n";
 
         // Update the last_sent_user_bulk field before we grab the next batch
         $sql = 'UPDATE ' . NOTIFICATIONS_TABLE . ' SET last_sent_user_bulk = :user_id WHERE software = :software';
         $uph = $db->prepare($sql);
         $result = $uph->execute(array(
             ':user_id'  => $last_user_seen,
-            ':software' => $software, 
-            ':branch'   => $branch
+            ':software' => $software
         ));
         if ($result === false)
         {
@@ -210,7 +209,7 @@ foreach ($updates as $software => $branches)
         $sql = 'SELECT u.id, u.subscriber_token, u.subscription_email FROM ' . SUBSCRIPTION_TABLE . ' s
                 JOIN ' . USER_TABLE . ' u ON (u.id = s.user_id) 
                 WHERE s.software = :software 
-                AND (s.branch = :branch OR s.branch IS NULL)
+                AND s.branch = :branch
                 AND u.id > :last_user
                 ORDER BY u.id LIMIT 500';
         $sth = $db->prepare($sql);
@@ -286,7 +285,7 @@ HERE;
             // Send the emails
             $mgClient->messages()->send($domain, $params);
 
-            //echo 'Sending email for ' . $software . ' branch ' . $branch . ' version ' . $version . "\n";
+            //echo 'Sending single email for ' . $software . ' branch ' . $branch . ' version ' . $version . "\n";
 
             // Update the last_user_sent field before we grab the next batch
             $sql = 'UPDATE ' . NOTIFICATIONS_TABLE . ' SET last_sent_user = :user_id WHERE software = :software AND branch = :branch AND version = :version';
